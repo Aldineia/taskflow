@@ -6,44 +6,56 @@
 <style>
 body{font-family:Arial;max-width:600px;margin:40px auto;padding:20px;background:#f4f4f9}
 h1{color:#6c3ce9}
-input{padding:10px;width:70%;border:1px solid #ccc;border-radius:8px}
+input{padding:10px;width:100%;box-sizing:border-box;margin:5px 0;border:1px solid #ccc;border-radius:8px}
 button{padding:10px 16px;background:#6c3ce9;color:#fff;border:none;border-radius:8px;cursor:pointer}
-li{background:#fff;margin:10px 0;padding:14px;border-radius:8px;list-style:none;display:flex;justify-content:space-between}
+li{background:#fff;margin:10px 0;padding:14px;border-radius:8px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.titulo{font-weight:bold}
+.descricao{color:#666;font-size:14px;margin-top:4px}
 .done{text-decoration:line-through;color:#999}
 .del{background:#e63946}
 </style>
 </head>
 <body>
 <h1>✅ TaskFlow</h1>
-<input id="titulo" placeholder="Nova tarefa...">
+<input id="titulo" placeholder="Título da tarefa">
+<input id="descricao" placeholder="Descrição da tarefa">
 <button onclick="criar()">Adicionar</button>
 <ul id="lista"></ul>
 
 <script>
+let tarefas = [];
+
 async function carregar(){
 const res = await fetch('/tasks');
-const tasks = await res.json();
-document.getElementById('lista').innerHTML = tasks.map(t => `
+tarefas = await res.json();
+document.getElementById('lista').innerHTML = tarefas.map(t => `
     <li>
-    <span class="${t.concluida?'done':''}" onclick="alternar(${t.id},'${t.titulo}',${!t.concluida})" style="cursor:pointer">
-        ${t.concluida?'☑':'☐'} ${t.titulo}
-    </span>
+    <div class="${t.concluida?'done':''}" onclick="alternar(${t.id})" style="cursor:pointer">
+        <div class="titulo">${t.concluida?'☑':'☐'} ${t.titulo}</div>
+        <div class="descricao">${t.descricao || ''}</div>
+    </div>
     <button class="del" onclick="deletar(${t.id})">Excluir</button>
     </li>`).join('');
 }
+
 async function criar(){
-const titulo = document.getElementById('titulo').value;
+const titulo = document.getElementById('titulo').value.trim();
+const descricao = document.getElementById('descricao').value.trim();
 if(!titulo) return;
 await fetch('/tasks',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({titulo,descricao:'',concluida:false})});
+    body:JSON.stringify({titulo,descricao,concluida:false})});
 document.getElementById('titulo').value='';
+document.getElementById('descricao').value='';
 carregar();
 }
-async function alternar(id,titulo,concluida){
+
+async function alternar(id){
+const t = tarefas.find(tarefa => tarefa.id === id);
 await fetch('/tasks/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({titulo,descricao:'',concluida})});
+    body:JSON.stringify({titulo:t.titulo,descricao:t.descricao,concluida:!t.concluida})});
 carregar();
 }
+
 async function deletar(id){
 await fetch('/tasks/'+id,{method:'DELETE'});
 carregar();
