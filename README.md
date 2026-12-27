@@ -35,9 +35,9 @@ Exemplo de requisição:
 
 ```json
 {
-  "titulo": "Estudar Spring Security",
-  "descricao": "Implementar autenticação com JWT",
-  "concluida": false
+"titulo": "Estudar Spring Security",
+"descricao": "Implementar autenticação com JWT",
+"concluida": false
 }
 ```
 
@@ -78,7 +78,7 @@ src/main/resources
 
 ## Autora
 
-**Aldinéia Alves**  
+**Aldinéia Alves**
 Engenheira de Software formada pela Anhanguera
 
 - GitHub: https://github.com/Aldineia
